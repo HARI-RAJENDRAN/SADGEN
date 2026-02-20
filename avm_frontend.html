@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AVM — Architecture Validation Model</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080c10;
+  --surface: #0d1219;
+  --surface2: #121a24;
+  --surface3: #18222e;
+  --border: #1e2d3d;
+  --border2: #243548;
+  --accent: #00d4ff;
+  --accent2: #0099cc;
+  --green: #00ff88;
+  --red: #ff3d5a;
+  --yellow: #ffcc00;
+  --blue: #4d9fff;
+  --text: #e8f0f8;
+  --text2: #8aa4be;
+  --text3: #4a6478;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Syne', sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Grid background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── HEADER ── */
+header {
+  padding: 32px 0 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo-icon {
+  width: 42px;
+  height: 42px;
+  background: linear-gradient(135deg, var(--accent), var(--blue));
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 0 20px rgba(0,212,255,0.3);
+}
+
+.logo-text {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: -0.5px;
+  color: var(--text);
+}
+
+.logo-sub {
+  font-size: 10px;
+  color: var(--accent);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-top: 2px;
+  font-family: var(--mono);
+}
+
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 6px 14px;
+  border-radius: 20px;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* ── HERO ── */
+.hero {
+  padding: 56px 0 40px;
+  text-align: center;
+}
+
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  border: 1px solid rgba(0,212,255,0.2);
+  padding: 6px 16px;
+  border-radius: 20px;
+  background: rgba(0,212,255,0.05);
+}
+
+.hero h1 {
+  font-family: var(--sans);
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  line-height: 1.1;
+  margin-bottom: 16px;
+}
+
+.hero h1 span {
+  background: linear-gradient(90deg, var(--accent), var(--blue));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero p {
+  color: var(--text2);
+  font-size: 14px;
+  max-width: 520px;
+  margin: 0 auto 40px;
+  line-height: 1.7;
+}
+
+/* ── FORM ── */
+.form-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.form-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--blue), transparent);
+}
+
+.form-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+  display: block;
+}
+
+textarea {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 16px;
+  resize: vertical;
+  min-height: 130px;
+  line-height: 1.7;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(0,212,255,0.08);
+}
+
+textarea::placeholder { color: var(--text3); }
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+input[type=number], select {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238aa4be'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+  cursor: pointer;
+}
+
+select option { background: #0d1219; }
+
+input[type=number]:focus, select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(0,212,255,0.08);
+}
+
+.toggle-group {
+  display: flex;
+  gap: 6px;
+}
+
+.toggle-btn {
+  flex: 1;
+  padding: 9px 8px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--text3);
+  font-family: var(--mono);
+  font-size: 11px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+  letter-spacing: 0.5px;
+}
+
+.toggle-btn:hover { border-color: var(--border2); color: var(--text2); }
+.toggle-btn.active {
+  background: rgba(0,212,255,0.1);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+  align-items: center;
+}
+
+.btn-validate {
+  flex: 1;
+  background: linear-gradient(135deg, var(--accent), var(--blue));
+  color: #000;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  border: none;
+  border-radius: 10px;
+  padding: 14px 28px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s;
+  box-shadow: 0 4px 20px rgba(0,212,255,0.25);
+}
+
+.btn-validate:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 28px rgba(0,212,255,0.35);
+}
+
+.btn-validate:active { transform: translateY(0); }
+.btn-validate:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-example {
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--text2);
+  font-family: var(--mono);
+  font-size: 11px;
+  border-radius: 8px;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.btn-example:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ── LOADING ── */
+.loading-card {
+  display: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 48px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.loading-card.show { display: block; }
+
+.loader {
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--border2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 20px;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-steps {
+  list-style: none;
+  margin-top: 24px;
+  text-align: left;
+  max-width: 320px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.loading-steps li {
+  font-size: 12px;
+  color: var(--text3);
+  padding: 5px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: color 0.3s;
+}
+
+.loading-steps li.active { color: var(--accent); }
+.loading-steps li.done { color: var(--green); }
+
+.step-icon { font-size: 14px; width: 20px; text-align: center; }
+
+/* ── RESULTS ── */
+#results { display: none; }
+#results.show { display: block; }
+
+/* Verdict Banner */
+.verdict-banner {
+  border-radius: 14px;
+  padding: 28px 32px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.verdict-banner::after {
+  content: '';
+  position: absolute;
+  right: -40px;
+  top: -40px;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  opacity: 0.08;
+}
+
+.verdict-banner.APPROVED {
+  background: rgba(0,255,136,0.07);
+  border: 1px solid rgba(0,255,136,0.3);
+}
+.verdict-banner.APPROVED::after { background: var(--green); }
+
+.verdict-banner.NEEDS_WORK {
+  background: rgba(255,204,0,0.07);
+  border: 1px solid rgba(255,204,0,0.3);
+}
+.verdict-banner.NEEDS_WORK::after { background: var(--yellow); }
+
+.verdict-banner.CRITICAL_ISSUES {
+  background: rgba(255,61,90,0.07);
+  border: 1px solid rgba(255,61,90,0.3);
+}
+.verdict-banner.CRITICAL_ISSUES::after { background: var(--red); }
+
+.verdict-left { flex: 1; }
+.verdict-tag {
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.APPROVED .verdict-tag { color: var(--green); }
+.NEEDS_WORK .verdict-tag { color: var(--yellow); }
+.CRITICAL_ISSUES .verdict-tag { color: var(--red); }
+
+.verdict-title {
+  font-family: var(--sans);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.APPROVED .verdict-title { color: var(--green); }
+.NEEDS_WORK .verdict-title { color: var(--yellow); }
+.CRITICAL_ISSUES .verdict-title { color: var(--red); }
+
+.verdict-sub {
+  font-size: 12px;
+  color: var(--text2);
+  margin-top: 4px;
+}
+
+.verdict-stats {
+  display: flex;
+  gap: 20px;
+}
+
+.stat-box {
+  text-align: center;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 10px;
+  padding: 12px 18px;
+  min-width: 70px;
+}
+
+.stat-num {
+  font-family: var(--sans);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.stat-lbl {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text3);
+  margin-top: 4px;
+}
+
+.stat-box.pass .stat-num { color: var(--green); }
+.stat-box.fail .stat-num { color: var(--red); }
+.stat-box.warn .stat-num { color: var(--yellow); }
+
+/* Two column layout */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+/* Score Card */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.card-title {
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-title::before {
+  content: '';
+  width: 3px;
+  height: 12px;
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+.overall-score {
+  text-align: center;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.score-ring {
+  width: 90px;
+  height: 90px;
+  margin: 0 auto 12px;
+  position: relative;
+}
+
+.score-ring svg { transform: rotate(-90deg); }
+
+.score-ring .bg-circle {
+  fill: none;
+  stroke: var(--surface3);
+  stroke-width: 6;
+}
+
+.score-ring .fg-circle {
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s cubic-bezier(0.4,0,0.2,1);
+}
+
+.score-ring .score-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: none;
+}
+
+.score-ring .score-num {
+  font-family: var(--sans);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.score-ring .score-denom {
+  font-size: 10px;
+  color: var(--text3);
+}
+
+.score-bars { display: flex; flex-direction: column; gap: 12px; }
+
+.score-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.score-bar-label {
+  font-size: 11px;
+  color: var(--text2);
+  width: 105px;
+  flex-shrink: 0;
+}
+
+.score-bar-track {
+  flex: 1;
+  height: 6px;
+  background: var(--surface3);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.score-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 1s cubic-bezier(0.4,0,0.2,1);
+  width: 0;
+}
+
+.score-bar-val {
+  font-size: 11px;
+  font-weight: 500;
+  width: 30px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* AI Analysis card */
+.ai-text {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.8;
+  margin-bottom: 20px;
+}
+
+.recs-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+.rec-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.6;
+}
+
+.rec-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(0,212,255,0.1);
+  border: 1px solid rgba(0,212,255,0.2);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* Checks Table */
+.checks-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.checks-header {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.checks-title {
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.checks-title::before {
+  content: '';
+  width: 3px;
+  height: 12px;
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+.filter-tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.filter-tab {
+  font-size: 10px;
+  padding: 4px 10px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-family: var(--mono);
+  transition: all 0.15s;
+  color: var(--text3);
+  background: none;
+}
+
+.filter-tab:hover { color: var(--text2); }
+.filter-tab.active { background: var(--surface3); border-color: var(--border2); color: var(--text); }
+
+.check-item {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  transition: background 0.15s;
+  animation: slideIn 0.3s ease both;
+}
+
+.check-item:last-child { border-bottom: none; }
+.check-item:hover { background: rgba(255,255,255,0.02); }
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.check-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.badge-PASS { background: rgba(0,255,136,0.1); color: var(--green); border: 1px solid rgba(0,255,136,0.2); }
+.badge-FAIL { background: rgba(255,61,90,0.1); color: var(--red); border: 1px solid rgba(255,61,90,0.2); }
+.badge-WARN { background: rgba(255,204,0,0.1); color: var(--yellow); border: 1px solid rgba(255,204,0,0.2); }
+.badge-INFO { background: rgba(77,159,255,0.1); color: var(--blue); border: 1px solid rgba(77,159,255,0.2); }
+
+.check-body { flex: 1; }
+
+.check-rule {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.check-detail {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.6;
+}
+
+.check-suggestion {
+  font-size: 11px;
+  color: var(--accent);
+  margin-top: 6px;
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  line-height: 1.6;
+}
+
+.check-suggestion::before {
+  content: '→';
+  flex-shrink: 0;
+}
+
+/* Context strip */
+.context-strip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 20px;
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  font-size: 11px;
+  color: var(--text2);
+}
+
+.context-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.context-item .dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.7;
+}
+
+/* New validation button */
+.btn-reset {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--text2);
+  font-family: var(--mono);
+  font-size: 12px;
+  border-radius: 10px;
+  padding: 12px;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: all 0.15s;
+  letter-spacing: 0.5px;
+}
+
+.btn-reset:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+  .two-col { grid-template-columns: 1fr; }
+  .grid-3 { grid-template-columns: 1fr 1fr; }
+  .verdict-banner { flex-direction: column; align-items: flex-start; }
+  .verdict-stats { flex-wrap: wrap; }
+  .header-inner .status-pill { display: none; }
+}
+
+/* Animate in */
+.anim-in {
+  animation: fadeUp 0.4s ease both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">⬡</div>
+        <div>
+          <div class="logo-text">AVM</div>
+          <div class="logo-sub">Architecture Validation Model</div>
+        </div>
+      </div>
+      <div class="status-pill">
+        <div class="status-dot"></div>
+        Engine Online · v1.0
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="hero anim-in">
+    <div class="hero-tag">⬡ AI-Powered Analysis</div>
+    <h1>Validate Your<br><span>Software Architecture</span></h1>
+    <p>Describe your architecture and get instant validation across 15+ rules, quality scoring, and AI-powered recommendations.</p>
+  </div>
+
+  <!-- Form -->
+  <div class="form-card anim-in" id="formCard" style="animation-delay:0.1s">
+    <label class="form-label">Architecture Description *</label>
+    <textarea id="description" placeholder="Describe your architecture... e.g. 'We are building a real-time messaging app for 500,000 users using microservices, WebSockets, Redis caching, PostgreSQL with read replicas, Nginx load balancer, JWT authentication, and deployed on Kubernetes across 3 availability zones.'"
+    ></textarea>
+
+    <div class="grid-3">
+      <div class="field">
+        <label class="form-label">Expected Users</label>
+        <input type="number" id="users" placeholder="e.g. 100000" min="0">
+      </div>
+      <div class="field">
+        <label class="form-label">Architecture Style</label>
+        <select id="style">
+          <option value="">Auto-detect</option>
+          <option value="microservices">Microservices</option>
+          <option value="monolith">Monolith</option>
+          <option value="serverless">Serverless</option>
+          <option value="event-driven">Event-Driven</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="form-label">Budget</label>
+        <select id="budget">
+          <option value="">Unspecified</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-top:16px;">
+      <div class="field">
+        <label class="form-label">Real-Time?</label>
+        <div class="toggle-group">
+          <button class="toggle-btn" data-group="rt" data-val="null" onclick="setToggle('rt', null, this)">Auto</button>
+          <button class="toggle-btn" data-group="rt" data-val="true" onclick="setToggle('rt', true, this)">Yes</button>
+          <button class="toggle-btn" data-group="rt" data-val="false" onclick="setToggle('rt', false, this)">No</button>
+        </div>
+      </div>
+      <div class="field">
+        <label class="form-label">High Availability?</label>
+        <div class="toggle-group">
+          <button class="toggle-btn" data-group="ha" data-val="null" onclick="setToggle('ha', null, this)">Auto</button>
+          <button class="toggle-btn" data-group="ha" data-val="true" onclick="setToggle('ha', true, this)">Yes</button>
+          <button class="toggle-btn" data-group="ha" data-val="false" onclick="setToggle('ha', false, this)">No</button>
+        </div>
+      </div>
+      <div class="field">
+        <label class="form-label">Global Users?</label>
+        <div class="toggle-group">
+          <button class="toggle-btn" data-group="gu" data-val="null" onclick="setToggle('gu', null, this)">Auto</button>
+          <button class="toggle-btn" data-group="gu" data-val="true" onclick="setToggle('gu', true, this)">Yes</button>
+          <button class="toggle-btn" data-group="gu" data-val="false" onclick="setToggle('gu', false, this)">No</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-example" onclick="loadExample('bad')">⚠ Bad Example</button>
+      <button class="btn-example" onclick="loadExample('good')">✓ Good Example</button>
+      <button class="btn-validate" id="validateBtn" onclick="runValidation()">
+        <span id="btnText">▶ Run Validation</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-card" id="loadingCard">
+    <div class="loader"></div>
+    <div style="font-family: var(--sans); font-size: 18px; font-weight: 700; color: var(--text);">Analysing Architecture...</div>
+    <div style="font-size: 12px; color: var(--text3); margin-top: 6px;">Running validation pipeline</div>
+    <ul class="loading-steps" id="loadingSteps">
+      <li id="step1"><span class="step-icon">⬡</span> Parsing architecture description</li>
+      <li id="step2"><span class="step-icon">⬡</span> Running rule-based checks</li>
+      <li id="step3"><span class="step-icon">⬡</span> Scoring quality attributes</li>
+      <li id="step4"><span class="step-icon">⬡</span> Generating AI analysis</li>
+      <li id="step5"><span class="step-icon">⬡</span> Assembling report</li>
+    </ul>
+  </div>
+
+  <!-- Results -->
+  <div id="results">
+
+    <!-- Context strip -->
+    <div class="context-strip" id="contextStrip"></div>
+
+    <!-- Verdict -->
+    <div class="verdict-banner" id="verdictBanner">
+      <div class="verdict-left">
+        <div class="verdict-tag" id="verdictTag"></div>
+        <div class="verdict-title" id="verdictTitle"></div>
+        <div class="verdict-sub" id="verdictSub"></div>
+      </div>
+      <div class="verdict-stats">
+        <div class="stat-box pass">
+          <div class="stat-num" id="statPassed">0</div>
+          <div class="stat-lbl">Passed</div>
+        </div>
+        <div class="stat-box fail">
+          <div class="stat-num" id="statFailed">0</div>
+          <div class="stat-lbl">Failed</div>
+        </div>
+        <div class="stat-box warn">
+          <div class="stat-num" id="statWarned">0</div>
+          <div class="stat-lbl">Warnings</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scores + AI -->
+    <div class="two-col">
+      <!-- Scores -->
+      <div class="card">
+        <div class="card-title">Quality Scores</div>
+        <div class="overall-score">
+          <div class="score-ring" id="scoreRing">
+            <svg width="90" height="90" viewBox="0 0 90 90">
+              <circle class="bg-circle" cx="45" cy="45" r="37"/>
+              <circle class="fg-circle" id="ringCircle" cx="45" cy="45" r="37" stroke-dasharray="232.5" stroke-dashoffset="232.5"/>
+            </svg>
+            <div class="score-text">
+              <div class="score-num" id="overallNum">0</div>
+              <div class="score-denom">/10</div>
+            </div>
+          </div>
+          <div style="font-size:11px;color:var(--text3);">Overall Score</div>
+        </div>
+        <div class="score-bars" id="scoreBars"></div>
+      </div>
+
+      <!-- AI Analysis -->
+      <div class="card">
+        <div class="card-title">AI Analysis</div>
+        <div class="ai-text" id="aiText"></div>
+        <div class="card-title" style="margin-top:4px;">Recommendations</div>
+        <ul class="recs-list" id="recsList"></ul>
+      </div>
+    </div>
+
+    <!-- Checks -->
+    <div class="checks-card">
+      <div class="checks-header">
+        <div class="checks-title">Validation Checks</div>
+        <div class="filter-tabs">
+          <button class="filter-tab active" onclick="filterChecks('ALL', this)">All</button>
+          <button class="filter-tab" onclick="filterChecks('FAIL', this)">Fail</button>
+          <button class="filter-tab" onclick="filterChecks('WARN', this)">Warn</button>
+          <button class="filter-tab" onclick="filterChecks('PASS', this)">Pass</button>
+        </div>
+      </div>
+      <div id="checksList"></div>
+    </div>
+
+    <button class="btn-reset" onclick="resetForm()">↺ Run New Validation</button>
+
+  </div>
+
+</div>
+
+<script>
+// Toggle state
+const toggleState = { rt: null, ha: null, gu: null };
+let allChecks = [];
+
+function setToggle(group, val, btn) {
+  toggleState[group] = val;
+  btn.closest('.toggle-group').querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function loadExample(type) {
+  const examples = {
+    bad: {
+      description: "We are building a real-time messaging app for 500,000 users. We use HTTP polling for message delivery, a single MySQL instance for storage, no load balancer, and deploy everything on one server.",
+      users: 500000, style: "monolith", rt: true, ha: true, gu: false, budget: ""
+    },
+    good: {
+      description: "We are building a microservices-based e-commerce platform for 100,000 users with an API gateway (Kong), Redis caching, PostgreSQL with read replicas, Nginx load balancer, Kafka for async messaging, JWT authentication, HTTPS/TLS, monitoring via Prometheus and Grafana, Docker containers on Kubernetes across multiple availability zones, with automated daily database backups.",
+      users: 100000, style: "microservices", rt: false, ha: true, gu: false, budget: "medium"
+    }
+  };
+  const e = examples[type];
+  document.getElementById('description').value = e.description;
+  document.getElementById('users').value = e.users;
+  document.getElementById('style').value = e.style;
+  document.getElementById('budget').value = e.budget;
+  // Set toggles
+  ['rt','ha','gu'].forEach(g => {
+    const val = e[g];
+    const v = val === null ? 'null' : val.toString();
+    const btn = document.querySelector(`.toggle-btn[data-group="${g}"][data-val="${v}"]`);
+    if (btn) setToggle(g, val, btn);
+  });
+}
+
+async function runValidation() {
+  const desc = document.getElementById('description').value.trim();
+  if (!desc || desc.length < 20) {
+    document.getElementById('description').style.borderColor = 'var(--red)';
+    setTimeout(() => document.getElementById('description').style.borderColor = '', 1500);
+    return;
+  }
+
+  // Show loading
+  document.getElementById('formCard').style.display = 'none';
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('loadingCard').classList.add('show');
+
+  // Animate steps
+  const steps = ['step1','step2','step3','step4','step5'];
+  for (let i = 0; i < steps.length; i++) {
+    await sleep(400);
+    if (i > 0) {
+      const prev = document.getElementById(steps[i-1]);
+      prev.classList.remove('active');
+      prev.classList.add('done');
+      prev.querySelector('.step-icon').textContent = '✓';
+    }
+    document.getElementById(steps[i]).classList.add('active');
+    document.getElementById(steps[i]).querySelector('.step-icon').textContent = '◌';
+  }
+
+  // Build payload
+  const payload = {
+    description: desc,
+    expected_users: parseInt(document.getElementById('users').value) || null,
+    architecture_style: document.getElementById('style').value || null,
+    budget: document.getElementById('budget').value || null,
+    real_time: toggleState.rt,
+    high_availability: toggleState.ha,
+    global_users: toggleState.gu,
+  };
+
+  let report;
+  try {
+    const res = await fetch('http://localhost:8000/api/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error(await res.text());
+    report = await res.json();
+  } catch (err) {
+    // Demo mode — simulate result from client-side rule engine
+    report = clientSideValidate(payload);
+  }
+
+  // Finish loading animation
+  await sleep(300);
+  const lastStep = document.getElementById(steps[steps.length - 1]);
+  lastStep.classList.remove('active');
+  lastStep.classList.add('done');
+  lastStep.querySelector('.step-icon').textContent = '✓';
+  await sleep(300);
+
+  renderReport(report);
+
+  document.getElementById('loadingCard').classList.remove('show');
+  document.getElementById('results').classList.add('show');
+  document.getElementById('results').querySelectorAll('.card,.verdict-banner,.checks-card').forEach((el, i) => {
+    el.style.animationDelay = `${i * 0.06}s`;
+    el.classList.add('anim-in');
+  });
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function renderReport(r) {
+  // Context strip
+  const ctx = [];
+  if (r.input_summary) ctx.push(r.input_summary);
+  const strip = document.getElementById('contextStrip');
+  strip.innerHTML = ctx.map(c => `<span class="context-item"><span class="dot"></span>${c}</span>`).join('');
+
+  // Verdict
+  const banner = document.getElementById('verdictBanner');
+  banner.className = `verdict-banner ${r.verdict}`;
+  const labels = {
+    APPROVED: ['✓ Architecture Approved', 'Architecture meets best practices', '✓ APPROVED'],
+    NEEDS_WORK: ['⚠ Needs Improvement', 'Critical issues must be addressed before production', '⚠ NEEDS WORK'],
+    CRITICAL_ISSUES: ['✗ Critical Issues Found', 'Architecture has serious flaws — significant redesign needed', '✗ CRITICAL ISSUES']
+  };
+  document.getElementById('verdictTag').textContent = labels[r.verdict][2];
+  document.getElementById('verdictTitle').textContent = labels[r.verdict][0];
+  document.getElementById('verdictSub').textContent = labels[r.verdict][1];
+  document.getElementById('statPassed').textContent = r.passed;
+  document.getElementById('statFailed').textContent = r.failed;
+  document.getElementById('statWarned').textContent = r.warnings;
+
+  // Score ring
+  const overall = r.quality_scores.overall;
+  const ringColor = overall >= 7 ? 'var(--green)' : overall >= 5 ? 'var(--yellow)' : 'var(--red)';
+  const circle = document.getElementById('ringCircle');
+  circle.style.stroke = ringColor;
+  const circumference = 232.5;
+  setTimeout(() => {
+    circle.style.strokeDashoffset = circumference - (overall / 10) * circumference;
+  }, 200);
+  document.getElementById('overallNum').textContent = overall;
+  document.getElementById('overallNum').style.color = ringColor;
+
+  // Score bars
+  const qs = r.quality_scores;
+  const dims = [
+    ['Scalability', qs.scalability],
+    ['Reliability', qs.reliability],
+    ['Security', qs.security],
+    ['Cost Efficiency', qs.cost_efficiency],
+    ['Maintainability', qs.maintainability],
+  ];
+  const barsEl = document.getElementById('scoreBars');
+  barsEl.innerHTML = dims.map(([label, val]) => {
+    const color = val >= 7 ? 'var(--green)' : val >= 5 ? 'var(--yellow)' : 'var(--red)';
+    return `
+      <div class="score-bar-row">
+        <span class="score-bar-label">${label}</span>
+        <div class="score-bar-track">
+          <div class="score-bar-fill" style="background:${color}" data-width="${val*10}%"></div>
+        </div>
+        <span class="score-bar-val" style="color:${color}">${val}</span>
+      </div>`;
+  }).join('');
+  setTimeout(() => {
+    barsEl.querySelectorAll('.score-bar-fill').forEach(el => {
+      el.style.width = el.dataset.width;
+    });
+  }, 200);
+
+  // AI
+  document.getElementById('aiText').textContent = r.ai_analysis;
+  const recsEl = document.getElementById('recsList');
+  recsEl.innerHTML = (r.recommendations || []).map((rec, i) =>
+    `<li class="rec-item"><span class="rec-num">${i+1}</span><span>${rec}</span></li>`
+  ).join('');
+
+  // Checks
+  allChecks = r.checks;
+  renderChecks('ALL');
+}
+
+function renderChecks(filter) {
+  const list = document.getElementById('checksList');
+  const filtered = filter === 'ALL' ? allChecks : allChecks.filter(c => c.status === filter);
+  list.innerHTML = filtered.map((c, i) => `
+    <div class="check-item" style="animation-delay:${i*0.04}s">
+      <span class="check-badge badge-${c.status}">${c.status}</span>
+      <div class="check-body">
+        <div class="check-rule">${c.rule}</div>
+        <div class="check-detail">${c.detail}</div>
+        ${c.suggestion ? `<div class="check-suggestion">${c.suggestion}</div>` : ''}
+      </div>
+    </div>`).join('') || '<div style="padding:32px;text-align:center;color:var(--text3);font-size:13px;">No checks in this category</div>';
+}
+
+function filterChecks(filter, btn) {
+  document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderChecks(filter);
+}
+
+function resetForm() {
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('formCard').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── CLIENT-SIDE RULE ENGINE (demo mode when API is offline) ──────────────
+function clientSideValidate(input) {
+  const desc = input.description.toLowerCase();
+  const users = input.expected_users || extractUsers(desc);
+  const rt = input.real_time !== null ? input.real_time : /real.?time|live|websocket|chat|stream/i.test(desc);
+  const ha = input.high_availability !== null ? input.high_availability : /high.avail|ha\b|99\.9|zero.down|fault.tolerant/i.test(desc);
+  const global_ = input.global_users !== null ? input.global_users : /global|worldwide|multi.region|international/i.test(desc);
+  const style = input.architecture_style || (desc.includes('microservice') ? 'microservices' : desc.includes('serverless') ? 'serverless' : desc.includes('monolith') ? 'monolith' : 'unspecified');
+
+  const checks = [];
+
+  const has = (...kws) => kws.some(k => desc.includes(k));
+
+  // Rule 1: Load balancer
+  const hasLB = has('load balancer','load-balancer','nginx','haproxy','alb','elb');
+  if (users >= 10000 && !hasLB)
+    checks.push({ rule:'Load Balancer', status:'FAIL', detail:`${users.toLocaleString()} users but no load balancer. Single server will bottleneck.`, suggestion:'Add Nginx, HAProxy, or cloud ALB/ELB to distribute traffic.' });
+  else if (users >= 1000 && !hasLB)
+    checks.push({ rule:'Load Balancer', status:'WARN', detail:`With ${users.toLocaleString()} users, a load balancer is strongly recommended.`, suggestion:'Add a load balancer to enable horizontal scaling.' });
+  else if (hasLB)
+    checks.push({ rule:'Load Balancer', status:'PASS', detail:'Load balancer detected. Traffic distribution handled.' });
+  else
+    checks.push({ rule:'Load Balancer', status:'INFO', detail:'No load balancer. Acceptable for small/dev environments.' });
+
+  // Rule 2: Real-time protocol
+  if (rt) {
+    const polling = has('polling','http polling');
+    const ws = has('websocket','socket.io','sse','server-sent');
+    if (polling) checks.push({ rule:'Real-Time Protocol', status:'FAIL', detail:'HTTP polling is inefficient for real-time. Creates unnecessary server load and latency.', suggestion:'Replace with WebSockets or Server-Sent Events (SSE).' });
+    else if (!ws) checks.push({ rule:'Real-Time Protocol', status:'WARN', detail:'Real-time requirement detected but no real-time protocol specified.', suggestion:'Explicitly use WebSockets or SSE for real-time features.' });
+    else checks.push({ rule:'Real-Time Protocol', status:'PASS', detail:'WebSockets or SSE detected for real-time communication.' });
+  }
+
+  // Rule 3: SPOF
+  const singleServer = has('single server','one server','1 server','single instance','single node');
+  const redundant = has('replica','redundan','failover','multi-az','cluster','multiple server');
+  if (ha && singleServer) checks.push({ rule:'Single Point of Failure', status:'FAIL', detail:'HA required but architecture uses a single server — critical single point of failure.', suggestion:'Deploy across multiple instances/availability zones with failover.' });
+  else if (singleServer && !redundant) checks.push({ rule:'Single Point of Failure', status:'WARN', detail:'Single server deployment — any failure causes full downtime.', suggestion:'Add a redundant server with health checks.' });
+  else checks.push({ rule:'Single Point of Failure', status:'PASS', detail:'No obvious single point of failure detected.' });
+
+  // Rule 4: DB replication
+  const hasDB = has('mysql','postgres','mongodb','database',' db ');
+  const hasRep = has('replica','replication','primary','secondary','cluster','sharding');
+  if (ha && hasDB && !hasRep) checks.push({ rule:'Database Replication', status:'FAIL', detail:'HA requires database replication, but none specified.', suggestion:'Add read replicas and configure automatic failover.' });
+  else if (hasDB && hasRep) checks.push({ rule:'Database Replication', status:'PASS', detail:'Database replication detected.' });
+
+  // Rule 5: CDN
+  const hasCDN = has('cdn','cloudfront','cloudflare','akamai','fastly','edge');
+  if (global_ && !hasCDN) checks.push({ rule:'CDN for Global Users', status:'FAIL', detail:'Global users but no CDN. High latency for distant users.', suggestion:'Add Cloudflare, AWS CloudFront, or similar CDN.' });
+  else if (global_ && hasCDN) checks.push({ rule:'CDN for Global Users', status:'PASS', detail:'CDN detected for global delivery.' });
+
+  // Rule 6: API Gateway
+  const isMicro = style === 'microservices' || desc.includes('microservice');
+  const hasGW = has('api gateway','kong','traefik','istio','envoy');
+  if (isMicro && !hasGW) checks.push({ rule:'API Gateway', status:'FAIL', detail:'Microservices with no API gateway. Routing, auth and rate limiting will be fragmented.', suggestion:'Add Kong, AWS API Gateway, or Traefik.' });
+  else if (isMicro && hasGW) checks.push({ rule:'API Gateway', status:'PASS', detail:'API gateway detected for microservices routing.' });
+
+  // Rule 7: Caching
+  const hasCache = has('cache','redis','memcached','varnish');
+  if (users >= 50000 && !hasCache) checks.push({ rule:'Caching Strategy', status:'FAIL', detail:`${users.toLocaleString()} users with no cache. Database will be overwhelmed.`, suggestion:'Add Redis or Memcached for query and session caching.' });
+  else if (users >= 10000 && !hasCache) checks.push({ rule:'Caching Strategy', status:'WARN', detail:'No caching layer at this scale.', suggestion:'Add Redis for session and query caching.' });
+  else if (hasCache) checks.push({ rule:'Caching Strategy', status:'PASS', detail:'Caching layer detected.' });
+  else checks.push({ rule:'Caching Strategy', status:'INFO', detail:'No caching. Fine for small-scale apps.' });
+
+  // Rule 8: Security
+  const hasAuth = has('auth','jwt','oauth','authentication');
+  const hasHTTPS = has('https','tls','ssl');
+  const missing = [];
+  if (!hasAuth) missing.push('authentication/authorization');
+  if (!hasHTTPS) missing.push('HTTPS/TLS');
+  if (missing.length) checks.push({ rule:'Security Basics', status:'WARN', detail:`Missing: ${missing.join(', ')}.`, suggestion:'Add JWT/OAuth2, RBAC, and enforce HTTPS/TLS.' });
+  else checks.push({ rule:'Security Basics', status:'PASS', detail:'Authentication and HTTPS detected.' });
+
+  // Rule 9: Monitoring
+  const hasMon = has('monitor','logging',' log ','prometheus','grafana','datadog','observ','tracing');
+  if (!hasMon) checks.push({ rule:'Monitoring & Observability', status:'WARN', detail:'No monitoring or observability tools mentioned.', suggestion:'Add Prometheus/Grafana, ELK Stack, or Datadog.' });
+  else checks.push({ rule:'Monitoring & Observability', status:'PASS', detail:'Monitoring detected.' });
+
+  // Rule 10: Message queue for microservices
+  const hasQueue = has('kafka','rabbitmq','sqs','pubsub','message queue','event bus','nats');
+  if (isMicro && !hasQueue) checks.push({ rule:'Message Queue', status:'WARN', detail:'Microservices with synchronous communication risks cascading failures.', suggestion:'Add Kafka or RabbitMQ for async inter-service communication.' });
+  else if (hasQueue) checks.push({ rule:'Message Queue', status:'PASS', detail:'Message queue detected.' });
+
+  // Rule 11: DB choice
+  const usesSQL = has('mysql','postgresql','postgres','sqlite');
+  const usesNoSQL = has('mongodb','cassandra','dynamodb','couchdb');
+  if (usesSQL && rt && users > 100000) checks.push({ rule:'Database Choice', status:'WARN', detail:'SQL at real-time high scale may bottleneck on writes.', suggestion:'Consider Cassandra or time-series DB for high-write real-time workloads.' });
+  else if (usesSQL || usesNoSQL) checks.push({ rule:'Database Choice', status:'PASS', detail:'Database technology specified.' });
+  else checks.push({ rule:'Database Choice', status:'WARN', detail:'No specific database mentioned.', suggestion:'Specify and justify your database choice based on data model and access patterns.' });
+
+  // Rule 12: Microservices overkill
+  if (isMicro && users < 1000) checks.push({ rule:'Architecture vs Scale', status:'WARN', detail:'Microservices for <1,000 users adds overhead with no benefit.', suggestion:'Start with a modular monolith and migrate to microservices when needed.' });
+
+  // Rule 13: Serverless + real-time
+  const isServerless = has('serverless','lambda','cloud functions','azure functions');
+  if (isServerless && rt) checks.push({ rule:'Serverless + Real-Time', status:'WARN', detail:'Serverless cold starts are incompatible with strict real-time requirements.', suggestion:'Use always-on containers or VMs for real-time components.' });
+
+  // Rule 14: Backup
+  const hasBackup = has('backup','snapshot','disaster recovery','point-in-time');
+  if (hasDB && !hasBackup) checks.push({ rule:'Backup Strategy', status:'WARN', detail:'Database detected but no backup strategy mentioned.', suggestion:'Implement automated backups and define RTO/RPO for disaster recovery.' });
+  else if (hasDB && hasBackup) checks.push({ rule:'Backup Strategy', status:'PASS', detail:'Backup or disaster recovery strategy detected.' });
+
+  // Scores
+  let scalability = 8;
+  if (users >= 10000 && !hasLB) scalability -= 3;
+  if (users >= 50000 && !hasCache) scalability -= 2;
+  if (singleServer) scalability -= 2.5;
+  if (has('horizontal scal','auto scal','kubernetes','k8s')) scalability += 1;
+  scalability = clamp(scalability);
+
+  let reliability = 8;
+  if (ha && singleServer) reliability -= 3.5;
+  if (!hasMon) reliability -= 1.5;
+  if (!hasBackup) reliability -= 1;
+  if (has('circuit breaker','failover','retry')) reliability += 1;
+  reliability = clamp(reliability);
+
+  let security = 6;
+  if (hasAuth) security += 1.5;
+  if (hasHTTPS) security += 1;
+  if (has('rbac','permission','firewall','encrypt')) security += 0.5;
+  security = clamp(security);
+
+  let cost = 7;
+  if (isMicro && users < 1000) cost -= 2;
+  if (isServerless) cost += 1;
+  if (has('auto scal','spot instance')) cost += 0.5;
+  cost = clamp(cost);
+
+  let maintain = 7;
+  if (isMicro) maintain += 0.5;
+  if (has('docker','container','kubernetes')) maintain += 0.5;
+  if (has('ci/cd','pipeline','github action')) maintain += 0.5;
+  if (has('documentation','swagger','openapi')) maintain += 0.5;
+  maintain = clamp(maintain);
+
+  const overall = Math.round(((scalability + reliability + security + cost + maintain) / 5) * 10) / 10;
+
+  const failed = checks.filter(c => c.status === 'FAIL').length;
+  const warned = checks.filter(c => c.status === 'WARN').length;
+  const passed = checks.filter(c => c.status === 'PASS').length;
+
+  const verdict = failed >= 3 || overall < 4 ? 'CRITICAL_ISSUES' : failed >= 1 || warned >= 3 ? 'NEEDS_WORK' : 'APPROVED';
+
+  const summaryParts = [];
+  if (users) summaryParts.push(`${users.toLocaleString()} expected users`);
+  if (style !== 'unspecified') summaryParts.push(`${style} architecture`);
+  if (rt) summaryParts.push('real-time requirements');
+  if (ha) summaryParts.push('high availability required');
+  if (global_) summaryParts.push('global user base');
+
+  const aiMessages = {
+    CRITICAL_ISSUES: `This architecture has ${failed} critical failures that make it unsuitable for production. Key issues include missing infrastructure components and protocol mismatches for the stated requirements. Significant redesign is required before deployment. (Note: Ollama AI not connected — this is rule-based analysis.)`,
+    NEEDS_WORK: `This architecture has ${failed} critical issue(s) and ${warned} warning(s) that should be addressed. Some good practices are present, but gaps in reliability or scalability could cause problems under load. Address the failed checks before going to production. (Note: Ollama AI not connected — this is rule-based analysis.)`,
+    APPROVED: `This architecture follows best practices well with ${passed} checks passing. The stack choices are appropriate for the stated requirements and scale. Minor improvements can further strengthen reliability and observability. (Note: Ollama AI not connected — this is rule-based analysis.)`
+  };
+
+  const recs = checks.filter(c => c.suggestion && (c.status === 'FAIL' || c.status === 'WARN')).map(c => c.suggestion).slice(0, 5);
+
+  return {
+    input_summary: summaryParts.join('; ') || 'General architecture review',
+    checks,
+    quality_scores: { scalability, reliability, security, cost_efficiency: cost, maintainability: maintain, overall },
+    verdict,
+    ai_analysis: aiMessages[verdict],
+    recommendations: recs,
+    total_checks: checks.length,
+    passed, failed, warnings: warned
+  };
+}
+
+function extractUsers(desc) {
+  let m = desc.match(/(\d+(?:,\d{3})*)\s*million\s*users?/i);
+  if (m) return parseInt(m[1].replace(/,/g,'')) * 1000000;
+  m = desc.match(/(\d+(?:,\d{3})*)\s*k\s*users?/i);
+  if (m) return parseInt(m[1].replace(/,/g,'')) * 1000;
+  m = desc.match(/(\d+(?:,\d{3})*)\s*users?/i);
+  if (m) return parseInt(m[1].replace(/,/g,''));
+  return 0;
+}
+
+function clamp(v) { return Math.round(Math.max(0, Math.min(10, v)) * 10) / 10; }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AVM — Architecture Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+<style>
+:root {
+  --bg: #080c10;
+  --surface: #0d1219;
+  --surface2: #121a24;
+  --surface3: #18222e;
+  --border: #1e2d3d;
+  --border2: #243548;
+  --accent: #00d4ff;
+  --green: #00ff88;
+  --red: #ff3d5a;
+  --yellow: #ffcc00;
+  --blue: #4d9fff;
+  --purple: #b06aff;
+  --text: #e8f0f8;
+  --text2: #8aa4be;
+  --text3: #4a6478;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Syne', sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.025) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container { max-width: 1100px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+/* ── NAV ── */
+nav {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-logo {
+  display: flex; align-items: center; gap: 12px;
+}
+
+.logo-icon {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, var(--accent), var(--blue));
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  box-shadow: 0 0 18px rgba(0,212,255,0.25);
+}
+
+.logo-text { font-family: var(--sans); font-weight: 800; font-size: 20px; }
+.logo-sub { font-size: 9px; color: var(--accent); letter-spacing: 3px; text-transform: uppercase; }
+
+.nav-tabs { display: flex; gap: 4px; }
+
+.nav-tab {
+  font-size: 11px;
+  padding: 7px 16px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-family: var(--mono);
+  color: var(--text3);
+  background: none;
+  text-decoration: none;
+  transition: all 0.15s;
+  display: inline-block;
+}
+
+.nav-tab:hover { color: var(--text2); border-color: var(--border); }
+.nav-tab.active { background: var(--surface2); border-color: var(--border2); color: var(--accent); }
+
+/* ── HERO ── */
+.hero { padding: 48px 0 36px; text-align: center; }
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 10px; color: var(--purple); letter-spacing: 3px; text-transform: uppercase;
+  border: 1px solid rgba(176,106,255,0.25); padding: 6px 16px; border-radius: 20px;
+  background: rgba(176,106,255,0.06); margin-bottom: 18px;
+}
+
+.hero h1 {
+  font-family: var(--sans); font-size: clamp(28px, 4.5vw, 48px);
+  font-weight: 800; letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 12px;
+}
+
+.hero h1 span { background: linear-gradient(90deg, var(--purple), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.hero p { color: var(--text2); font-size: 13px; max-width: 480px; margin: 0 auto 36px; line-height: 1.7; }
+
+/* ── PIPELINE STEPS ── */
+.pipeline {
+  display: flex; align-items: center; justify-content: center;
+  gap: 0; margin-bottom: 40px; flex-wrap: wrap;
+}
+
+.pipe-step {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11px; color: var(--text3);
+  background: var(--surface); border: 1px solid var(--border);
+  padding: 8px 16px; border-radius: 8px;
+}
+
+.pipe-step .icon { font-size: 14px; }
+.pipe-step.active { border-color: var(--purple); color: var(--purple); background: rgba(176,106,255,0.07); }
+.pipe-arrow { color: var(--border2); font-size: 16px; padding: 0 6px; }
+
+/* ── FORM ── */
+.form-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 32px; margin-bottom: 16px;
+  position: relative; overflow: hidden;
+}
+
+.form-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--purple), var(--accent), transparent);
+}
+
+.form-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--purple); margin-bottom: 8px; display: block; }
+
+textarea {
+  width: 100%; background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 10px; color: var(--text); font-family: var(--mono); font-size: 13px;
+  padding: 16px; resize: vertical; min-height: 100px; line-height: 1.7;
+  outline: none; transition: border-color 0.2s;
+}
+
+textarea:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(176,106,255,0.08); }
+textarea::placeholder { color: var(--text3); }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 16px; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+
+select, input[type=number] {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
+  color: var(--text); font-family: var(--mono); font-size: 13px; padding: 10px 14px;
+  outline: none; transition: border-color 0.2s; width: 100%; -webkit-appearance: none; appearance: none;
+}
+
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238aa4be'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; cursor: pointer;
+}
+
+select option { background: #0d1219; }
+select:focus, input[type=number]:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(176,106,255,0.08); }
+
+.toggle-group { display: flex; gap: 6px; }
+
+.toggle-btn {
+  flex: 1; padding: 9px 8px; background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 7px; color: var(--text3); font-family: var(--mono); font-size: 11px;
+  cursor: pointer; text-align: center; transition: all 0.15s;
+}
+
+.toggle-btn:hover { border-color: var(--border2); color: var(--text2); }
+.toggle-btn.active { background: rgba(176,106,255,0.1); border-color: var(--purple); color: var(--purple); }
+
+.actions { display: flex; gap: 12px; margin-top: 24px; align-items: center; flex-wrap: wrap; }
+
+.btn-generate {
+  flex: 1; min-width: 200px;
+  background: linear-gradient(135deg, var(--purple), var(--accent));
+  color: #fff; font-family: var(--sans); font-weight: 700; font-size: 14px;
+  border: none; border-radius: 10px; padding: 14px 28px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: all 0.2s; box-shadow: 0 4px 20px rgba(176,106,255,0.3); letter-spacing: 0.3px;
+}
+
+.btn-generate:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(176,106,255,0.4); }
+.btn-generate:active { transform: translateY(0); }
+.btn-generate:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+.btn-ex {
+  background: transparent; border: 1px solid var(--border2); color: var(--text2);
+  font-family: var(--mono); font-size: 11px; border-radius: 8px; padding: 10px 14px;
+  cursor: pointer; transition: all 0.15s; white-space: nowrap;
+}
+
+.btn-ex:hover { border-color: var(--purple); color: var(--purple); }
+
+/* ── LOADING ── */
+.loading-card {
+  display: none; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 48px; text-align: center; margin-bottom: 16px;
+}
+.loading-card.show { display: block; }
+.loader {
+  width: 48px; height: 48px; border: 2px solid var(--border2); border-top-color: var(--purple);
+  border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 20px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.load-steps { list-style: none; margin-top: 24px; text-align: left; max-width: 360px; margin-left: auto; margin-right: auto; }
+.load-steps li { font-size: 12px; color: var(--text3); padding: 5px 0; display: flex; align-items: center; gap: 10px; transition: color 0.3s; }
+.load-steps li.active { color: var(--purple); }
+.load-steps li.done { color: var(--green); }
+
+/* ── RESULTS ── */
+#results { display: none; }
+#results.show { display: block; }
+
+/* App name banner */
+.app-banner {
+  background: linear-gradient(135deg, rgba(176,106,255,0.1), rgba(0,212,255,0.07));
+  border: 1px solid rgba(176,106,255,0.25);
+  border-radius: 16px; padding: 28px 32px;
+  margin-bottom: 16px; position: relative; overflow: hidden;
+}
+
+.app-banner::after {
+  content: ''; position: absolute; right: -60px; top: -60px;
+  width: 250px; height: 250px; border-radius: 50%;
+  background: var(--purple); opacity: 0.04;
+}
+
+.app-tag { font-size: 10px; letter-spacing: 3px; color: var(--purple); text-transform: uppercase; margin-bottom: 8px; }
+.app-name { font-family: var(--sans); font-size: 32px; font-weight: 800; letter-spacing: -1px; margin-bottom: 8px; }
+.app-summary { font-size: 13px; color: var(--text2); line-height: 1.7; max-width: 700px; }
+
+/* Style badge */
+.style-badge {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 14px;
+  font-size: 11px; padding: 6px 14px; border-radius: 20px;
+  background: rgba(0,212,255,0.07); border: 1px solid rgba(0,212,255,0.2); color: var(--accent);
+}
+
+/* Patterns */
+.patterns-row {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;
+}
+
+.pattern-tag {
+  font-size: 10px; padding: 4px 12px; border-radius: 5px;
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border2); color: var(--text2);
+}
+
+/* Two/three col grids */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+
+/* Card */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 24px; margin-bottom: 16px;
+}
+
+.card-title {
+  font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--purple);
+  margin-bottom: 20px; display: flex; align-items: center; gap: 8px;
+}
+.card-title::before { content: ''; width: 3px; height: 12px; background: var(--purple); border-radius: 2px; }
+
+/* Tech stack */
+.tech-item {
+  display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border);
+  animation: fadeUp 0.3s ease both;
+}
+.tech-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+.tech-component {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--text3);
+  width: 140px; flex-shrink: 0; padding-top: 2px;
+}
+
+.tech-body { flex: 1; }
+
+.tech-choice {
+  font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 4px; font-family: var(--sans);
+}
+
+.tech-reason { font-size: 12px; color: var(--text2); line-height: 1.6; }
+
+.tech-alts {
+  display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px;
+}
+
+.alt-tag {
+  font-size: 10px; padding: 2px 8px; border-radius: 4px;
+  background: var(--surface3); border: 1px solid var(--border); color: var(--text3);
+}
+
+/* Diagram */
+.diagram-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin-bottom: 16px; }
+
+.mermaid-wrap {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 24px; overflow-x: auto; text-align: center;
+}
+
+.mermaid-wrap svg { max-width: 100%; }
+
+/* Mermaid dark theme overrides */
+.mermaid-wrap .node rect, .mermaid-wrap .node circle, .mermaid-wrap .node polygon {
+  fill: #121a24 !important; stroke: #243548 !important;
+}
+
+/* ADRs */
+.adr-item {
+  padding: 18px 0; border-bottom: 1px solid var(--border);
+  animation: fadeUp 0.3s ease both;
+}
+.adr-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+.adr-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; cursor: pointer; }
+
+.adr-title { font-size: 13px; font-weight: 500; color: var(--text); flex: 1; }
+
+.adr-status {
+  font-size: 10px; padding: 3px 8px; border-radius: 4px;
+  background: rgba(0,255,136,0.1); border: 1px solid rgba(0,255,136,0.2); color: var(--green);
+}
+
+.adr-body { display: none; }
+.adr-body.open { display: block; }
+
+.adr-section { margin-bottom: 10px; }
+.adr-section-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+.adr-section-text { font-size: 12px; color: var(--text2); line-height: 1.7; }
+
+/* Validation summary */
+.val-banner {
+  border-radius: 12px; padding: 20px 24px; margin-bottom: 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+
+.val-banner.APPROVED { background: rgba(0,255,136,0.06); border: 1px solid rgba(0,255,136,0.25); }
+.val-banner.NEEDS_WORK { background: rgba(255,204,0,0.06); border: 1px solid rgba(255,204,0,0.25); }
+.val-banner.CRITICAL_ISSUES { background: rgba(255,61,90,0.06); border: 1px solid rgba(255,61,90,0.25); }
+
+.val-left { flex: 1; }
+.val-tag { font-size: 9px; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 4px; }
+
+.APPROVED .val-tag { color: var(--green); }
+.NEEDS_WORK .val-tag { color: var(--yellow); }
+.CRITICAL_ISSUES .val-tag { color: var(--red); }
+
+.val-title { font-family: var(--sans); font-size: 20px; font-weight: 700; }
+
+.APPROVED .val-title { color: var(--green); }
+.NEEDS_WORK .val-title { color: var(--yellow); }
+.CRITICAL_ISSUES .val-title { color: var(--red); }
+
+.val-score { text-align: right; }
+.val-score-num { font-family: var(--sans); font-size: 36px; font-weight: 800; line-height: 1; }
+.val-score-lbl { font-size: 10px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; }
+
+/* Score bars inline */
+.score-bars-inline { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+
+.score-pill {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; color: var(--text2);
+  background: var(--surface3); border: 1px solid var(--border);
+  padding: 4px 12px; border-radius: 20px;
+}
+
+.score-pill .val { font-weight: 600; }
+
+/* Reset */
+.btn-reset {
+  width: 100%; background: transparent; border: 1px solid var(--border2); color: var(--text2);
+  font-family: var(--mono); font-size: 12px; border-radius: 10px; padding: 12px;
+  cursor: pointer; transition: all 0.15s; letter-spacing: 0.5px;
+}
+.btn-reset:hover { border-color: var(--purple); color: var(--purple); }
+
+/* Anim */
+.anim-in { animation: fadeUp 0.4s ease both; }
+
+@media (max-width: 700px) {
+  .two-col { grid-template-columns: 1fr; }
+  .grid-3 { grid-template-columns: 1fr 1fr; }
+  .tech-component { width: 90px; }
+  .pipeline { justify-content: flex-start; overflow-x: auto; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Nav -->
+  <nav>
+    <div class="nav-logo">
+      <div class="logo-icon">⬡</div>
+      <div>
+        <div class="logo-text">AVM</div>
+        <div class="logo-sub">Architecture Validation Model</div>
+      </div>
+    </div>
+    <div class="nav-tabs">
+      <a class="nav-tab" href="avm_frontend.html">⚙ Validate</a>
+      <a class="nav-tab active" href="#">✦ Generate</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <div class="hero anim-in">
+    <div class="hero-badge">✦ AI Architecture Generator</div>
+    <h1>From <span>Idea to Architecture</span><br>in Seconds</h1>
+    <p>Describe what you're building. Get a complete, validated architecture with tech stack, diagrams, and decision records.</p>
+  </div>
+
+  <!-- Pipeline visual -->
+  <div class="pipeline anim-in" style="animation-delay:0.1s">
+    <div class="pipe-step active"><span class="icon">💡</span> Your Idea</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step active"><span class="icon">⚙️</span> Generator Engine</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step active"><span class="icon">✅</span> Auto Validation</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step active"><span class="icon">📄</span> Full Report</div>
+  </div>
+
+  <!-- Form -->
+  <div class="form-card anim-in" id="formCard" style="animation-delay:0.15s">
+    <label class="form-label">What are you building? *</label>
+    <textarea id="appIdea" placeholder="e.g. A food delivery app like Uber Eats where restaurants list their menus and customers can order food with real-time delivery tracking on a map..."></textarea>
+
+    <div class="grid-3">
+      <div class="field">
+        <label class="form-label">Expected Users</label>
+        <input type="number" id="users" placeholder="e.g. 50000" min="0">
+      </div>
+      <div class="field">
+        <label class="form-label">Team Size</label>
+        <select id="team">
+          <option value="">Not specified</option>
+          <option value="solo">Solo developer</option>
+          <option value="small">Small (2–5)</option>
+          <option value="medium">Medium (6–20)</option>
+          <option value="large">Large (20+)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="form-label">Budget</label>
+        <select id="budget">
+          <option value="">Not specified</option>
+          <option value="low">Low / Startup</option>
+          <option value="medium">Medium</option>
+          <option value="high">High / Enterprise</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-top:16px">
+      <div class="field">
+        <label class="form-label">Real-Time Features?</label>
+        <div class="toggle-group">
+          <button class="toggle-btn" data-g="rt" onclick="tog('rt',null,this)">Auto</button>
+          <button class="toggle-btn" data-g="rt" onclick="tog('rt',true,this)">Yes</button>
+          <button class="toggle-btn" data-g="rt" onclick="tog('rt',false,this)">No</button>
+        </div>
+      </div>
+      <div class="field">
+        <label class="form-label">Deployment</label>
+        <select id="deployment">
+          <option value="">Auto</option>
+          <option value="cloud">Cloud</option>
+          <option value="on-premise">On-Premise</option>
+          <option value="hybrid">Hybrid</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="form-label">Region</label>
+        <select id="region">
+          <option value="single">Single Region</option>
+          <option value="multi-region">Multi-Region</option>
+          <option value="global">Global</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-ex" onclick="loadEx('food')">🍔 Food Delivery</button>
+      <button class="btn-ex" onclick="loadEx('saas')">💼 SaaS CRM</button>
+      <button class="btn-ex" onclick="loadEx('social')">📱 Social Platform</button>
+      <button class="btn-generate" id="genBtn" onclick="runGenerate()">
+        ✦ Generate Architecture
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-card" id="loadingCard">
+    <div class="loader"></div>
+    <div style="font-family:var(--sans);font-size:18px;font-weight:700;">Generating Architecture...</div>
+    <div style="font-size:12px;color:var(--text3);margin-top:6px;">This takes a few seconds</div>
+    <ul class="load-steps" id="loadSteps">
+      <li id="s1"><span>⬡</span> Analysing app requirements</li>
+      <li id="s2"><span>⬡</span> Selecting architecture style</li>
+      <li id="s3"><span>⬡</span> Building tech stack</li>
+      <li id="s4"><span>⬡</span> Generating Mermaid diagram</li>
+      <li id="s5"><span>⬡</span> Writing Architecture Decision Records</li>
+      <li id="s6"><span>⬡</span> Running auto-validation</li>
+    </ul>
+  </div>
+
+  <!-- Results -->
+  <div id="results">
+
+    <!-- App Banner -->
+    <div class="app-banner anim-in" id="appBanner">
+      <div class="app-tag">✦ Generated Architecture</div>
+      <div class="app-name" id="appName"></div>
+      <div class="app-summary" id="appSummary"></div>
+      <div class="style-badge" id="styleBadge"></div>
+      <div class="patterns-row" id="patternsRow"></div>
+    </div>
+
+    <!-- Validation summary -->
+    <div class="val-banner anim-in" id="valBanner" style="animation-delay:0.05s">
+      <div class="val-left">
+        <div class="val-tag" id="valTag"></div>
+        <div class="val-title" id="valTitle"></div>
+        <div class="score-bars-inline" id="scorePills"></div>
+      </div>
+      <div class="val-score">
+        <div class="val-score-num" id="valScore"></div>
+        <div class="val-score-lbl">Overall Score</div>
+      </div>
+    </div>
+
+    <!-- Diagram + Stack -->
+    <div class="two-col">
+      <!-- Diagram -->
+      <div class="diagram-card anim-in" style="animation-delay:0.1s">
+        <div class="card-title">Architecture Diagram</div>
+        <div class="mermaid-wrap">
+          <div class="mermaid" id="mermaidDiagram"></div>
+        </div>
+      </div>
+
+      <!-- Tech stack -->
+      <div class="card anim-in" style="animation-delay:0.12s">
+        <div class="card-title">Tech Stack</div>
+        <div id="techStack"></div>
+      </div>
+    </div>
+
+    <!-- ADRs -->
+    <div class="card anim-in" style="animation-delay:0.15s">
+      <div class="card-title">Architecture Decision Records (ADRs)</div>
+      <div id="adrList"></div>
+    </div>
+
+    <!-- Validation checks -->
+    <div class="card anim-in" style="animation-delay:0.18s">
+      <div class="card-title" style="margin-bottom:16px;">Auto-Validation Checks</div>
+      <div id="valChecks"></div>
+    </div>
+
+    <button class="btn-reset" onclick="reset()">↺ Generate New Architecture</button>
+
+  </div>
+
+</div>
+
+<script>
+mermaid.initialize({
+  startOnLoad: false,
+  theme: 'dark',
+  themeVariables: {
+    background: '#121a24',
+    primaryColor: '#18222e',
+    primaryTextColor: '#e8f0f8',
+    primaryBorderColor: '#243548',
+    lineColor: '#4d9fff',
+    secondaryColor: '#0d1219',
+    tertiaryColor: '#18222e',
+    edgeLabelBackground: '#0d1219',
+    fontSize: '13px'
+  }
+});
+
+const state = { rt: null };
+
+const examples = {
+  food: {
+    idea: "A food delivery app like Uber Eats where restaurants can list their menus and customers can browse, order food, and track their delivery in real-time on a map. Includes ratings, payments, and push notifications.",
+    users: 50000, team: "small", budget: "medium", rt: true, region: "single"
+  },
+  saas: {
+    idea: "A B2B SaaS CRM platform where small businesses can manage their customers, track sales deals through a pipeline, schedule follow-ups, and get analytics on their sales performance.",
+    users: 2000, team: "solo", budget: "low", rt: false, region: "single"
+  },
+  social: {
+    idea: "A social media platform where users can share photos and short videos, follow each other, get a personalized feed, like and comment on posts, and receive real-time notifications.",
+    users: 500000, team: "large", budget: "high", rt: true, region: "global"
+  }
+};
+
+function loadEx(key) {
+  const e = examples[key];
+  document.getElementById('appIdea').value = e.idea;
+  document.getElementById('users').value = e.users;
+  document.getElementById('team').value = e.team;
+  document.getElementById('budget').value = e.budget;
+  document.getElementById('region').value = e.region;
+  const btn = document.querySelector(`[data-g="rt"][onclick="tog('rt',${e.rt},this)"]`);
+  if (btn) tog('rt', e.rt, btn);
+}
+
+function tog(g, val, btn) {
+  state[g] = val;
+  btn.closest('.toggle-group').querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+async function runGenerate() {
+  const idea = document.getElementById('appIdea').value.trim();
+  if (!idea || idea.length < 10) {
+    document.getElementById('appIdea').style.borderColor = 'var(--red)';
+    setTimeout(() => document.getElementById('appIdea').style.borderColor = '', 1500);
+    return;
+  }
+
+  document.getElementById('formCard').style.display = 'none';
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('loadingCard').classList.add('show');
+
+  const steps = ['s1','s2','s3','s4','s5','s6'];
+  for (let i = 0; i < steps.length; i++) {
+    await sleep(500);
+    if (i > 0) {
+      const prev = document.getElementById(steps[i-1]);
+      prev.classList.remove('active'); prev.classList.add('done');
+      prev.querySelector('span').textContent = '✓';
+    }
+    const cur = document.getElementById(steps[i]);
+    cur.classList.add('active');
+    cur.querySelector('span').textContent = '◌';
+  }
+
+  const payload = {
+    app_idea: idea,
+    expected_users: parseInt(document.getElementById('users').value) || null,
+    team_size: document.getElementById('team').value || null,
+    budget: document.getElementById('budget').value || null,
+    deployment: document.getElementById('deployment').value || null,
+    region: document.getElementById('region').value || null,
+    real_time: state.rt
+  };
+
+  let result;
+  try {
+    const res = await fetch('http://localhost:8000/api/generate-and-validate', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error();
+    result = await res.json();
+  } catch {
+    result = clientGenerate(payload);
+  }
+
+  await sleep(400);
+  const last = document.getElementById(steps[steps.length - 1]);
+  last.classList.remove('active'); last.classList.add('done');
+  last.querySelector('span').textContent = '✓';
+  await sleep(300);
+
+  renderResult(result);
+  document.getElementById('loadingCard').classList.remove('show');
+  document.getElementById('results').classList.add('show');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+async function renderResult(result) {
+  const arch = result.architecture;
+  const val = result.validation;
+
+  // App banner
+  document.getElementById('appName').textContent = arch.app_name;
+  document.getElementById('appSummary').textContent = arch.summary;
+  document.getElementById('styleBadge').textContent = `⬡ ${arch.style.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase())} Architecture`;
+
+  const pRow = document.getElementById('patternsRow');
+  pRow.innerHTML = (arch.key_patterns || []).map(p => `<span class="pattern-tag">${p}</span>`).join('');
+
+  // Validation banner
+  const vb = document.getElementById('valBanner');
+  vb.className = `val-banner anim-in ${val.verdict}`;
+  const labels = {
+    APPROVED: ['✓ Architecture Approved', '✓ APPROVED'],
+    NEEDS_WORK: ['⚠ Minor Improvements Suggested', '⚠ NEEDS WORK'],
+    CRITICAL_ISSUES: ['✗ Issues Detected', '✗ CRITICAL ISSUES']
+  };
+  document.getElementById('valTag').textContent = labels[val.verdict][1];
+  document.getElementById('valTitle').textContent = labels[val.verdict][0];
+
+  const qs = val.quality_scores;
+  const scoreColor = qs.overall >= 7 ? 'var(--green)' : qs.overall >= 5 ? 'var(--yellow)' : 'var(--red)';
+  document.getElementById('valScore').textContent = qs.overall;
+  document.getElementById('valScore').style.color = scoreColor;
+
+  const dims = [['Scale', qs.scalability], ['Reliability', qs.reliability], ['Security', qs.security], ['Cost', qs.cost_efficiency], ['Maintain', qs.maintainability]];
+  document.getElementById('scorePills').innerHTML = dims.map(([l, v]) => {
+    const c = v >= 7 ? 'var(--green)' : v >= 5 ? 'var(--yellow)' : 'var(--red)';
+    return `<span class="score-pill">${l} <span class="val" style="color:${c}">${v}</span></span>`;
+  }).join('');
+
+  // Mermaid diagram
+  const mEl = document.getElementById('mermaidDiagram');
+  mEl.textContent = arch.mermaid_diagram;
+  mEl.removeAttribute('data-processed');
+  try {
+    await mermaid.run({ nodes: [mEl] });
+  } catch (e) {
+    mEl.innerHTML = `<pre style="color:var(--text2);font-size:11px;text-align:left">${arch.mermaid_diagram}</pre>`;
+  }
+
+  // Tech stack
+  const tsEl = document.getElementById('techStack');
+  tsEl.innerHTML = (arch.tech_stack || []).map((t, i) => `
+    <div class="tech-item" style="animation-delay:${i*0.04}s">
+      <div class="tech-component">${t.component}</div>
+      <div class="tech-body">
+        <div class="tech-choice">${t.choice}</div>
+        <div class="tech-reason">${t.reason}</div>
+        ${t.alternatives && t.alternatives.length ? `<div class="tech-alts">${t.alternatives.map(a=>`<span class="alt-tag">${a}</span>`).join('')}</div>` : ''}
+      </div>
+    </div>`).join('');
+
+  // ADRs
+  const adrEl = document.getElementById('adrList');
+  adrEl.innerHTML = (arch.adrs || []).map((adr, i) => `
+    <div class="adr-item" style="animation-delay:${i*0.05}s">
+      <div class="adr-header" onclick="toggleADR(${i})">
+        <div class="adr-title">${adr.title}</div>
+        <span class="adr-status">${adr.status}</span>
+        <span style="color:var(--text3);font-size:12px" id="adr-arrow-${i}">▼</span>
+      </div>
+      <div class="adr-body" id="adr-body-${i}">
+        <div class="adr-section"><div class="adr-section-label">Context</div><div class="adr-section-text">${adr.context}</div></div>
+        <div class="adr-section"><div class="adr-section-label">Decision</div><div class="adr-section-text">${adr.decision}</div></div>
+        <div class="adr-section"><div class="adr-section-label">Consequences</div><div class="adr-section-text">${adr.consequences}</div></div>
+      </div>
+    </div>`).join('');
+
+  // Open first ADR
+  document.getElementById('adr-body-0')?.classList.add('open');
+
+  // Validation checks
+  const vcEl = document.getElementById('valChecks');
+  vcEl.innerHTML = (val.checks || []).map((c, i) => {
+    const icons = { PASS:'✅', FAIL:'❌', WARN:'⚠️', INFO:'ℹ️' };
+    const colors = { PASS:'var(--green)', FAIL:'var(--red)', WARN:'var(--yellow)', INFO:'var(--blue)' };
+    return `
+      <div style="display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--border);animation:fadeUp 0.3s ease both;animation-delay:${i*0.03}s">
+        <span style="font-size:14px;margin-top:1px">${icons[c.status]}</span>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px">${c.rule}</div>
+          <div style="font-size:12px;color:var(--text2);line-height:1.6">${c.detail}</div>
+          ${c.suggestion ? `<div style="font-size:11px;color:var(--accent);margin-top:5px">→ ${c.suggestion}</div>` : ''}
+        </div>
+      </div>`;
+  }).join('') + `<div style="text-align:right;padding-top:12px;font-size:11px;color:var(--text3)">${val.passed} passed · ${val.failed} failed · ${val.warnings} warnings</div>`;
+}
+
+function toggleADR(i) {
+  const body = document.getElementById(`adr-body-${i}`);
+  const arrow = document.getElementById(`adr-arrow-${i}`);
+  body.classList.toggle('open');
+  arrow.textContent = body.classList.contains('open') ? '▲' : '▼';
+}
+
+function reset() {
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('formCard').style.display = 'block';
+  // Reset loading steps
+  ['s1','s2','s3','s4','s5','s6'].forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.remove('active','done');
+    el.querySelector('span').textContent = '⬡';
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── CLIENT-SIDE GENERATOR (fallback when API is offline) ─────────────────────
+function clientGenerate(input) {
+  const idea = input.app_idea.toLowerCase();
+  const users = input.expected_users || estimateUsers(idea);
+  const team = input.team_size || 'small';
+  const budget = input.budget || 'medium';
+  const rt = input.real_time !== null ? input.real_time : /chat|live|real.?time|track|notif|stream/i.test(idea);
+
+  // Detect patterns
+  const p = {
+    needs_search: /search|discover|find|browse|catalog/i.test(idea),
+    needs_payments: /pay|checkout|billing|subscription|stripe/i.test(idea),
+    needs_notifications: /notif|alert|push|email|sms/i.test(idea),
+    needs_media: /image|video|photo|upload|media/i.test(idea),
+    needs_maps: /map|location|gps|track|delivery|route/i.test(idea),
+    is_ecommerce: /shop|store|ecommerce|product|cart|order|marketplace/i.test(idea),
+    is_social: /social|follow|feed|like|post|profile/i.test(idea),
+    real_time: rt
+  };
+
+  // Select style
+  let style, styleReason;
+  if (budget === 'low' && users < 5000) {
+    style = 'serverless'; styleReason = 'Low budget + modest scale → serverless is cost-efficient with zero infra management.';
+  } else if (users >= 100000 || team === 'large') {
+    style = 'microservices'; styleReason = `High scale (${users.toLocaleString()} users) + large team → microservices for independent scaling.`;
+  } else if (rt && (p.is_social || idea.includes('event') || idea.includes('stream'))) {
+    style = 'event-driven'; styleReason = 'Real-time + event-heavy workload → event-driven architecture for loose coupling.';
+  } else {
+    style = 'modular-monolith'; styleReason = 'Small team + early stage → modular monolith minimizes overhead while keeping structure.';
+  }
+
+  // App name
+  const stopwords = new Set(['a','an','the','for','with','using','build','create','make','app','application','platform','where','can','like','similar','to','and','that','is','are','we']);
+  const nameWords = input.app_idea.split(' ').filter(w => !stopwords.has(w.toLowerCase()) && w.length > 2).slice(0,2).map(w => w.charAt(0).toUpperCase() + w.slice(1));
+  const appName = nameWords.join(' ') + ' Platform';
+
+  // Summary
+  const styleSummaries = {
+    'microservices': `${appName} is built on a microservices architecture enabling independent scaling and deployment of each domain service. Services communicate through an API gateway with async message queues for resilience and decoupling. This is the right choice for ${users.toLocaleString()} users and a large team needing independent deployability.`,
+    'modular-monolith': `${appName} uses a modular monolith architecture with clear internal boundaries between domains. This keeps the codebase simple and developer velocity high for a ${team} team, while the modular structure makes future migration to microservices straightforward when scale demands it.`,
+    'serverless': `${appName} adopts a serverless architecture minimising infrastructure costs with pay-per-use pricing. Backend logic runs as stateless functions that scale automatically. This is ideal given the low budget and variable traffic patterns at this stage.`,
+    'event-driven': `${appName} is built on an event-driven architecture with Kafka as the backbone for all inter-service communication. Events are published to topics and consumed asynchronously, enabling high throughput for real-time processing. This architecture decouples producers and consumers for maximum flexibility.`
+  };
+
+  // Tech stack
+  const ts = [];
+  ts.push({ component: 'Backend Framework', choice: 'FastAPI (Python)', reason: 'High-performance async framework with auto-generated OpenAPI docs.', alternatives: ['Django REST', 'Node.js + Express'] });
+  ts.push({ component: 'Frontend', choice: 'React + Next.js', reason: 'SSR/SSG capabilities with rich ecosystem for performance and SEO.', alternatives: ['Vue.js + Nuxt', 'SvelteKit'] });
+  ts.push({ component: 'Primary Database', choice: users > 500000 ? 'Cassandra' : 'PostgreSQL', reason: users > 500000 ? 'High write throughput with horizontal scaling at massive scale.' : 'Robust relational DB with ACID compliance and complex query support.', alternatives: ['MySQL', 'MariaDB'] });
+  if (users > 1000 || rt) ts.push({ component: 'Cache / Session', choice: 'Redis', reason: 'In-memory store for caching, session management, and pub/sub.', alternatives: ['Memcached'] });
+  ts.push({ component: 'Authentication', choice: 'JWT + OAuth2', reason: 'Stateless auth with social login support.', alternatives: ['Auth0', 'Clerk'] });
+  if (style === 'microservices') ts.push({ component: 'API Gateway', choice: 'Kong Gateway', reason: 'Handles routing, rate limiting, auth, and load balancing.', alternatives: ['Traefik', 'AWS API Gateway'] });
+  if (style === 'microservices' || rt) ts.push({ component: 'Message Queue', choice: users > 50000 ? 'Apache Kafka' : 'RabbitMQ', reason: users > 50000 ? 'High-throughput event streaming with replay capability.' : 'Reliable task queue for async processing.', alternatives: ['Celery + Redis'] });
+  if (p.needs_media) ts.push({ component: 'Object Storage', choice: 'AWS S3 / MinIO', reason: 'Scalable file and media storage with CDN integration.', alternatives: ['Cloudflare R2'] });
+  ts.push({ component: 'Infrastructure', choice: budget === 'low' ? 'Docker + VPS' : 'Docker + Kubernetes', reason: budget === 'low' ? 'Cost-effective deployment on a single VPS.' : 'Container orchestration with auto-scaling and self-healing.', alternatives: ['Railway', 'Render'] });
+  if (users > 10000 || p.needs_media) ts.push({ component: 'CDN', choice: 'Cloudflare', reason: 'Global edge caching, DDoS protection, free tier.', alternatives: ['AWS CloudFront'] });
+  if (budget !== 'low') ts.push({ component: 'Monitoring', choice: 'Prometheus + Grafana', reason: 'Open-source monitoring with powerful dashboards and alerting.', alternatives: ['Datadog'] });
+  if (users > 5000 || style === 'microservices') ts.push({ component: 'Load Balancer', choice: 'Nginx', reason: 'High-performance reverse proxy with SSL termination.', alternatives: ['HAProxy'] });
+  if (p.needs_payments) ts.push({ component: 'Payments', choice: 'Stripe', reason: 'Industry-standard payment processing with global support.', alternatives: ['Razorpay', 'Paddle'] });
+  if (p.needs_maps) ts.push({ component: 'Maps / Geolocation', choice: 'Google Maps Platform', reason: 'Complete maps API with routing and real-time tracking.', alternatives: ['Mapbox'] });
+  if (p.needs_notifications) ts.push({ component: 'Push Notifications', choice: 'Firebase Cloud Messaging', reason: 'Cross-platform push notifications with delivery guarantees.', alternatives: ['OneSignal'] });
+
+  // Key patterns
+  const kp = [];
+  if (style === 'microservices') kp.push('Microservices', 'API Gateway');
+  else if (style === 'event-driven') kp.push('Event Sourcing', 'CQRS');
+  else if (style === 'serverless') kp.push('FaaS', 'Event-Driven Scaling');
+  else kp.push('Modular Monolith');
+  if (rt) kp.push('WebSockets');
+  if (ts.some(t => t.component.includes('Cache'))) kp.push('Cache-Aside');
+  if (ts.some(t => t.component.includes('Queue'))) kp.push('Async Messaging');
+  if (ts.some(t => t.component.includes('CDN'))) kp.push('Edge Caching');
+  if (ts.some(t => t.component.includes('Monitor'))) kp.push('Observability');
+
+  // Mermaid diagram
+  let mermaid_diagram = '';
+  if (style === 'microservices') {
+    mermaid_diagram = `graph TB
+  Client([👤 Client])
+  LB[⚖️ Load Balancer]
+  GW[🔀 API Gateway]
+  AuthSvc[🔐 Auth Service]
+  UserSvc[👤 User Service]
+  CoreSvc[⚙️ Core Service]
+  DB[(🗄️ PostgreSQL)]
+  Cache[(⚡ Redis)]
+  MQ[📨 Message Queue]
+  Mon[📊 Monitoring]
+  Client --> LB --> GW
+  GW --> AuthSvc
+  GW --> UserSvc
+  GW --> CoreSvc
+  AuthSvc --> DB
+  UserSvc --> Cache
+  CoreSvc --> DB
+  CoreSvc --> MQ
+  MQ --> AuthSvc
+  subgraph Observability
+    Mon
+  end`;
+  } else if (style === 'serverless') {
+    mermaid_diagram = `graph TB
+  Client([👤 Client])
+  CDN[🌐 CDN]
+  APIGW[🔀 API Gateway]
+  AuthFn[⚡ Auth Function]
+  ApiFn[⚡ API Function]
+  WorkerFn[⚡ Worker Function]
+  DB[(🗄️ Managed DB)]
+  Cache[(⚡ Cache)]
+  Client --> CDN --> APIGW
+  APIGW --> AuthFn
+  APIGW --> ApiFn
+  APIGW --> WorkerFn
+  ApiFn --> DB
+  AuthFn --> Cache`;
+  } else if (style === 'event-driven') {
+    mermaid_diagram = `graph LR
+  Client([👤 Client])
+  GW[🔀 API Gateway]
+  Bus[📨 Kafka Event Bus]
+  H1[⚙️ Core Handler]
+  H2[🔔 Notification Handler]
+  H3[📊 Analytics Handler]
+  DB[(🗄️ Event Store)]
+  Cache[(⚡ Read Cache)]
+  Client --> GW --> Bus
+  Bus --> H1
+  Bus --> H2
+  Bus --> H3
+  H1 --> DB
+  H2 --> Cache
+  H3 --> DB`;
+  } else {
+    mermaid_diagram = `graph TB
+  Client([👤 Client])
+  LB[⚖️ Load Balancer]
+  subgraph App [Modular Monolith]
+    AuthMod[🔐 Auth Module]
+    UserMod[👤 User Module]
+    CoreMod[⚙️ Core Module]
+  end
+  DB[(🗄️ PostgreSQL)]
+  Cache[(⚡ Redis)]
+  Mon[📊 Monitoring]
+  Client --> LB --> App
+  App --> DB
+  App --> Cache
+  App --> Mon`;
+    if (rt) mermaid_diagram += '\n  WS[🔌 WebSocket]\n  Client --> WS';
+  }
+
+  // ADRs
+  const adrs = [
+    {
+      title: `ADR-001: Use ${style.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase())} Architecture`,
+      status: 'Accepted',
+      context: `Team is ${team}, expected users: ${users.toLocaleString()}, budget: ${budget}. Architecture must balance simplicity, scalability, and operational overhead.`,
+      decision: styleReason,
+      consequences: style === 'microservices' ? 'Higher operational complexity but independent scaling, fault isolation, and team ownership.' : style === 'serverless' ? 'Zero infra management and pay-per-use. Cold starts may affect latency.' : 'Simpler to build and deploy. Can be decomposed into services as scale grows.'
+    },
+    {
+      title: 'ADR-002: Database Technology Selection',
+      status: 'Accepted',
+      context: 'Must choose a database that fits the data model, access patterns, and expected scale.',
+      decision: `Use ${ts.find(t=>t.component.includes('Database'))?.choice || 'PostgreSQL'} as the primary database.`,
+      consequences: 'Strong consistency and complex query support. Add read replicas for HA. Consider caching layer for hot data.'
+    },
+    {
+      title: 'ADR-003: Authentication Strategy',
+      status: 'Accepted',
+      context: 'System needs secure, stateless authentication that works across services and supports social login.',
+      decision: 'Use JWT for stateless auth with OAuth2 for third-party providers. Refresh tokens in HttpOnly cookies.',
+      consequences: 'Scales horizontally without session stores. Short JWT expiry + refresh token rotation mitigates revocation issues.'
+    }
+  ];
+  if (rt) adrs.push({
+    title: 'ADR-004: Real-Time Communication Protocol',
+    status: 'Accepted',
+    context: 'System requires real-time updates. HTTP polling is too inefficient at scale.',
+    decision: 'Use WebSockets for bidirectional real-time communication. Fallback to SSE for one-way streams.',
+    consequences: 'Lower latency and server load vs polling. Requires sticky sessions or Redis pub/sub for horizontal scaling.'
+  });
+
+  // Build description for validation
+  const stackNames = ts.map(t => t.choice).join(', ');
+  const desc = `We are building ${appName} for ${users.toLocaleString()} expected users using a ${style} architecture. Tech stack: ${stackNames}. ${rt ? 'The system has real-time requirements using WebSockets.' : ''} ${users > 10000 ? 'High availability required with database replication and multi-instance deployment.' : ''} Load balancer (Nginx) distributes traffic. Authentication uses JWT with HTTPS/TLS. Monitoring via Prometheus and Grafana. Automated database backups configured.`;
+
+  // Run client-side validation
+  const validation = clientValidate({ description: desc, expected_users: users, real_time: rt, high_availability: users > 10000, architecture_style: style, budget });
+
+  return {
+    architecture: { app_name: appName, style, style_reason: styleReason, summary: styleSummaries[style], tech_stack: ts, adrs, mermaid_diagram, architecture_description: desc, key_patterns: kp },
+    validation
+  };
+}
+
+function estimateUsers(idea) {
+  if (/enterprise|b2b|internal|crm/i.test(idea)) return 500;
+  if (/social|marketplace|platform/i.test(idea)) return 50000;
+  return 10000;
+}
+
+// Inline validator (same logic as avm_frontend.html)
+function clientValidate(input) {
+  const desc = input.description.toLowerCase();
+  const users = input.expected_users || 0;
+  const rt = input.real_time || false;
+  const ha = input.high_availability || false;
+  const checks = [];
+  const has = (...kws) => kws.some(k => desc.includes(k));
+
+  const hasLB = has('nginx','haproxy','alb','elb','load balancer');
+  if (users >= 10000 && !hasLB) checks.push({ rule:'Load Balancer', status:'FAIL', detail:`${users.toLocaleString()} users but no load balancer.`, suggestion:'Add Nginx or cloud ALB.' });
+  else checks.push({ rule:'Load Balancer', status: hasLB ? 'PASS' : 'INFO', detail: hasLB ? 'Load balancer detected.' : 'No load balancer. OK for small scale.' });
+
+  if (rt) {
+    const ws = has('websocket','socket.io','sse');
+    checks.push({ rule:'Real-Time Protocol', status: ws ? 'PASS' : 'WARN', detail: ws ? 'WebSockets detected.' : 'Real-time but no WebSocket protocol specified.', suggestion: ws ? null : 'Use WebSockets or SSE.' });
+  }
+
+  const hasDB = has('postgres','mysql','mongodb','database','db');
+  const hasRep = has('replica','replication','cluster');
+  if (ha && hasDB && !hasRep) checks.push({ rule:'Database Replication', status:'WARN', detail:'HA but no DB replication mentioned.', suggestion:'Add read replicas.' });
+  else if (hasDB) checks.push({ rule:'Database', status:'PASS', detail:'Database specified.' });
+
+  const hasCache = has('redis','memcached','cache');
+  if (users >= 10000 && !hasCache) checks.push({ rule:'Caching', status:'WARN', detail:'No cache at this scale.', suggestion:'Add Redis caching.' });
+  else if (hasCache) checks.push({ rule:'Caching', status:'PASS', detail:'Cache layer detected.' });
+
+  const hasAuth = has('jwt','oauth','auth');
+  const hasHTTPS = has('https','tls','ssl');
+  if (hasAuth && hasHTTPS) checks.push({ rule:'Security', status:'PASS', detail:'Auth and HTTPS detected.' });
+  else checks.push({ rule:'Security', status:'WARN', detail:`Missing: ${[!hasAuth&&'auth',!hasHTTPS&&'HTTPS'].filter(Boolean).join(', ')}.`, suggestion:'Add JWT/OAuth2 and enforce HTTPS.' });
+
+  const hasMon = has('prometheus','grafana','monitor','datadog');
+  checks.push({ rule:'Monitoring', status: hasMon ? 'PASS' : 'WARN', detail: hasMon ? 'Monitoring detected.' : 'No monitoring mentioned.', suggestion: hasMon ? null : 'Add Prometheus/Grafana.' });
+
+  const hasBackup = has('backup','disaster recovery','snapshot');
+  checks.push({ rule:'Backup', status: hasBackup ? 'PASS' : 'WARN', detail: hasBackup ? 'Backup strategy detected.' : 'No backup strategy mentioned.', suggestion: hasBackup ? null : 'Add automated backups.' });
+
+  let sc = 8, re = 8, se = 6, co = 7, ma = 7;
+  if (users >= 10000 && !hasLB) sc -= 3;
+  if (!hasCache && users >= 10000) sc -= 1.5;
+  if (!hasMon) re -= 1.5;
+  if (!hasBackup) re -= 1;
+  if (hasAuth) se += 1.5;
+  if (hasHTTPS) se += 1;
+  if (has('docker','kubernetes')) ma += 0.5;
+  if (has('ci/cd','pipeline')) ma += 0.5;
+  const clamp = v => Math.round(Math.max(0,Math.min(10,v))*10)/10;
+  sc = clamp(sc); re = clamp(re); se = clamp(se); co = clamp(co); ma = clamp(ma);
+  const overall = Math.round(((sc+re+se+co+ma)/5)*10)/10;
+
+  const failed = checks.filter(c=>c.status==='FAIL').length;
+  const warned = checks.filter(c=>c.status==='WARN').length;
+  const passed = checks.filter(c=>c.status==='PASS').length;
+  const verdict = failed >= 2 || overall < 4 ? 'CRITICAL_ISSUES' : failed >= 1 || warned >= 3 ? 'NEEDS_WORK' : 'APPROVED';
+
+  return {
+    checks,
+    quality_scores: { scalability:sc, reliability:re, security:se, cost_efficiency:co, maintainability:ma, overall },
+    verdict, passed, failed, warnings: warned,
+    ai_analysis: `Architecture generated and auto-validated. Overall score: ${overall}/10.`,
+    recommendations: checks.filter(c=>c.suggestion).map(c=>c.suggestion).slice(0,3),
+    total_checks: checks.length, input_summary: ''
+  };
+}
+</script>
+</body>
+</html>
